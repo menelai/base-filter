@@ -4,8 +4,8 @@ Signal-based Angular filter that syncs with URL query params via `qs`.
 
 ## Requirements
 
-- Angular >= 21
-- `@angular/forms/signals` (experimental signals-based forms API)
+- Angular >= 22
+- `@angular/forms/signals` (stable since v22)
 
 ## Install
 
@@ -116,6 +116,19 @@ export class ListRouteComponent {
   }
 }
 ```
+
+### Creating outside an injection context
+
+`toSignal`, `effect` and `form` need an injection context. When the filter is created outside one, pass an injector as the 4th constructor argument:
+
+```typescript
+import {Injector} from '@angular/core';
+
+const injector = /* Injector from a factory, app initializer, TestBed, etc. */;
+const filter = new ListFilter(25, queryParams, undefined, injector);
+```
+
+`signal` and `computed` don't need an injector, so it's only required when the instance is created outside DI.
 
 ### 3. Use in a data component
 
@@ -295,7 +308,7 @@ Secondary entry points (`/luxon`, `/moment`) and Angular subpath imports require
 {
   "compilerOptions": {
     "moduleResolution": "bundler",
-    "module": "ES2022",
+    "module": "preserve",
     "target": "ES2022"
   }
 }

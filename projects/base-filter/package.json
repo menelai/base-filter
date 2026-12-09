@@ -4,11 +4,14 @@
   "description": "my base filter",
   "peerDependencies": {
     "qs": "^6.11.2",
-    "@angular/core": ">=21",
-    "@angular/forms": ">=21"
+    "@angular/core": ">=22",
+    "@angular/forms": ">=22"
   },
-  "dependencies": {
-    "tslib": "^2.3.0"
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./luxon": "./luxon/transform-luxon.ts",
+    "./moment": "./moment/transform-moment.ts"
   },
   "repository": {
     "type": "git",

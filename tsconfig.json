@@ -5,18 +5,17 @@
     "allowSyntheticDefaultImports": true,
     "paths": {
       "base-filter": [
-        "dist/base-filter"
+        "./dist/base-filter"
       ],
       "@kovalenko/base-filter": [
-        "dist/base-filter",
-        "projects/base-filter/src/public-api.ts"
+        "./dist/base-filter",
+        "./projects/base-filter/src/index.ts"
       ],
       "@kovalenko/base-filter/*": [
-        "dist/base-filter/*",
-        "projects/base-filter/*"
+        "./dist/base-filter/*",
+        "./projects/base-filter/*"
       ]
     },
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -26,15 +25,15 @@
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
-    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "isolatedModules": true,
     "importHelpers": true,
-    "target": "es2020",
-    "module": "es2020",
+    "target": "ES2022",
+    "module": "preserve",
     "lib": [
-      "es2020",
-      "dom"
+      "ES2022",
+      "DOM"
     ]
   },
   "angularCompilerOptions": {

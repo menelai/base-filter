@@ -17,5 +17,9 @@ function parser(v: unknown): any {
 }
 
 function toBoolean(v: unknown): boolean | null {
-  return v === 'true' || v === 'false' ? v === 'true' : null;
+  if (typeof v === 'boolean') {
+    return v;
+  }
+
+  return v === 'true' ? true : v === 'false' ? false : null;
 }

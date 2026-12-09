@@ -1,4 +1,4 @@
-import {computed, effect, Signal, signal, WritableSignal} from '@angular/core';
+import {computed, effect, Injector, inject, runInInjectionContext, Signal, signal, WritableSignal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FieldTree, form, FormOptions, SchemaFn} from '@angular/forms/signals';
 import {parse} from 'qs';
@@ -76,6 +76,7 @@ export class BaseSignalFilter {
     private readonly defaultLimit: number | undefined,
     queryParams?: Observable<any>,
     formOptions?: FormOptions<Omit<typeof this, 'editable' | 'form'>>,
+    private readonly injector: Injector = inject(Injector),
   ) {
     if (
       defaultLimit !== undefined
@@ -86,29 +87,44 @@ export class BaseSignalFilter {
     }
 
     this.limit = signal(defaultLimit ?? 0);
-    this.query = queryParams ? toSignal(queryParams) : signal(null).asReadonly();
+    this.query = runInInjectionContext(
+      this.injector,
+      () => queryParams
+        ? toSignal(queryParams, {injector: this.injector})
+        : signal(null).asReadonly(),
+    );
 
     if (this.defaultLimit !== undefined) {
       this.editable = signal<typeof this>(this.serialize() as any, {
         equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
       });
 
-      this.form = this.createFrom(formOptions) as any;
+      this.form = runInInjectionContext(
+        this.injector,
+        () => this.createFrom(formOptions) as any,
+      );
 
-      effect(() => {
-        this.transformParams();
-      });
+      runInInjectionContext(this.injector, () => {
+        effect(() => {
+          this.transformParams();
+        }, {injector: this.injector});
 
-      let firstChange = true;
-      effect(() => {
-        if (this.editable()) {
-          if (firstChange) {
-            firstChange = false;
-          } else {
-            this.page.set((this.constructor as typeof BaseSignalFilter).defaultPage);
+        let firstChange = true;
+
+        effect(() => {
+          if (this.editable()) {
+            if (firstChange) {
+              firstChange = false;
+            } else {
+              this.page.set((this.constructor as typeof BaseSignalFilter).defaultPage);
+            }
           }
-        }
+        }, {injector: this.injector});
       });
+
+      if (this.query()) {
+        this.transformParams();
+      }
     }
   }
 
@@ -137,7 +153,9 @@ export class BaseSignalFilter {
   }
 
   protected transformParams(): void {
-    if (!this.query()) {
+    const query = this.query();
+
+    if (!query) {
       if (this.limit() == null) {
         this.limit.set(this.defaultLimit ?? 0);
       }
@@ -157,10 +175,21 @@ export class BaseSignalFilter {
       return;
     }
 
-    let queryParams = parse(location.search.slice(1), {
-      arrayLimit: 5000,
-      parameterLimit: 8000,
-    }) as Record<string, any>;
+    let queryParams: Record<string, any>;
+
+    if (typeof query === 'string') {
+      queryParams = parse(query.replace(/^\?/, ''), {
+        arrayLimit: 5000,
+        parameterLimit: 8000,
+      }) as Record<string, any>;
+    } else {
+      queryParams = {};
+
+      for (const [key, value] of Object.entries(query as Record<string, unknown>)) {
+        queryParams[key.endsWith('[]') ? key.slice(0, -2) : key] = value;
+      }
+    }
+
     if (this.key()) {
       queryParams = queryParams[this.key()] ?? {};
     }
@@ -205,9 +234,13 @@ export class BaseSignalFilter {
     );
   }
 
-  protected createFrom(formOptions?: FormOptions<Omit<typeof this, 'editable' | 'form'>>): FieldTree<Omit<typeof this, 'editable' | 'form'>> {
-    return formOptions
-      ? form(this.editable, (this.constructor as typeof BaseSignalFilter).schema, formOptions)
-      : form(this.editable, (this.constructor as typeof BaseSignalFilter).schema);
+  protected createFrom(
+    formOptions?: FormOptions<Omit<typeof this, 'editable' | 'form'>>,
+  ): FieldTree<Omit<typeof this, 'editable' | 'form'>> {
+    return form(
+      this.editable,
+      (this.constructor as typeof BaseSignalFilter).schema,
+      {...formOptions, injector: this.injector},
+    );
   }
 }
