@@ -1,3 +1,10 @@
+# [2.3.0](https://github.com/menelai/base-filter/compare/v2.2.2...v2.3.0) (2026-12-09)
+
+
+### Features
+
+* optional injector ([1dba208](https://github.com/menelai/base-filter/commit/1dba208bb75b7c4163c31da3ffeb3c9ce8773ce3))
+
 ## [2.2.2](https://github.com/menelai/base-filter/compare/v2.2.1...v2.2.2) (2026-11-12)
 
 
